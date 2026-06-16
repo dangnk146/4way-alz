@@ -1,0 +1,4 @@
+CN
+EMCI
+LMCI
+AD
