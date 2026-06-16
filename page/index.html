@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTFV-Mamba2Attention | Alzheimer's MRI Classification</title>
+  <meta name="description" content="Four-stage Alzheimer's disease classification with HTFV-Mamba2Attention on multi-view MRI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="container nav-inner">
+      <span class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 2a7 7 0 017 7c0 5-7 13-7 13S5 14 5 9a7 7 0 017-7z"/>
+          <circle cx="12" cy="9" r="2.5"/>
+          <path d="M8 21h8M10 18h4"/>
+        </svg>
+        HTFV-Mamba2Attention
+      </span>
+      <div class="nav-links">
+        <a href="#authors">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          <span data-i18n="nav.authors">Authors</span>
+        </a>
+        <a href="#models">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span data-i18n="nav.models">Models</span>
+        </a>
+        <a href="#results">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          <span data-i18n="nav.results">Results</span>
+        </a>
+        <a href="#gradcam">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <span data-i18n="nav.gradcam">Grad-CAM</span>
+        </a>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="vi">VI</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Paper Title & Intro -->
+  <section class="paper-title-section">
+    <div class="container">
+      <span class="badge">
+        <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        <span data-i18n="hero.badge">Medical AI · Multi-View MRI</span>
+      </span>
+      <h1 data-i18n="hero.title">HTFV-Mamba2Attention: Four-stage Alzheimer's Disease Classification with a Mamba2 and Attention Hybrid Model on Multi-View MRI</h1>
+
+      <div class="hero-authors">
+        <p class="hero-authors-label" data-i18n="hero.authorsLabel">Authors</p>
+        <ul class="hero-authors-list">
+          <li class="hero-author">
+            <span class="hero-author-name">Thien Bao Nguyen-Tat</span>
+            <a href="mailto:thienntb@uit.edu.vn" class="hero-author-email">thienntb@uit.edu.vn</a>
+            <span class="hero-author-role" data-i18n="authors.corresponding">Corresponding author</span>
+          </li>
+          <li class="hero-author">
+            <span class="hero-author-name">Nguyen Khai Dang</span>
+            <a href="mailto:dangnk.19@grad.uit.edu.vn" class="hero-author-email">dangnk.19@grad.uit.edu.vn</a>
+            <span class="hero-author-role" data-i18n="authors.coauthor">Co-author</span>
+          </li>
+        </ul>
+      </div>
+
+      <h2 data-i18n="hero.subtitle">Multi-view MRI staging with explainable slice visualization</h2>
+      <p class="hero-desc" data-i18n="hero.desc">
+        We present a deep learning pipeline that reads structural brain MRI from multiple orientations to distinguish four Alzheimer's progression stages — from cognitively normal through early and late mild cognitive impairment to Alzheimer's dementia. A hybrid Mamba2–Attention backbone captures long-range brain patterns while a multi-view fusion module combines axial, coronal, and sagittal evidence for more reliable staging.
+      </p>
+
+      <div class="stage-pipeline" aria-label="ADNI clinical stages">
+        <div class="stage-chip stage-cn">
+          <span class="stage-abbr">CN</span>
+          <span class="stage-name" data-i18n="stage.cn">Cognitively Normal</span>
+        </div>
+        <span class="stage-arrow" aria-hidden="true">→</span>
+        <div class="stage-chip stage-emci">
+          <span class="stage-abbr">EMCI</span>
+          <span class="stage-name" data-i18n="stage.emci">Early MCI</span>
+        </div>
+        <span class="stage-arrow" aria-hidden="true">→</span>
+        <div class="stage-chip stage-lmci">
+          <span class="stage-abbr">LMCI</span>
+          <span class="stage-name" data-i18n="stage.lmci">Late MCI</span>
+        </div>
+        <span class="stage-arrow" aria-hidden="true">→</span>
+        <div class="stage-chip stage-ad">
+          <span class="stage-abbr">AD</span>
+          <span class="stage-name" data-i18n="stage.ad">Alzheimer's Dementia</span>
+        </div>
+      </div>
+
+      <p class="hero-goal">
+        <svg class="hero-goal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span data-i18n="hero.goal">Core goal: show which of the 20 GM slices the model weights most and where within each slice Grad-CAM attention lands — hippocampus and medial temporal lobe.</span>
+      </p>
+
+      <div class="btn-row">
+        <a href="#gradcam" class="btn btn-primary">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          <span data-i18n="hero.demo">View Demo</span>
+        </a>
+        <a href="https://github.com/dangnk146/4way-alz" target="_blank" rel="noopener" class="btn btn-secondary">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+          <span data-i18n="hero.github">Source on GitHub</span>
+        </a>
+        <a href="#results" class="btn btn-accent">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span data-i18n="hero.results">Results</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hero: 3D MRI viewer -->
+  <header class="hero">
+    <div class="container">
+      <div class="hero-3d-section">
+      <div class="hero-3d-panel">
+        <div class="hero-3d-loading" id="patient3dLoading">
+          <div class="loader-spin"></div>
+          <span data-i18n="hero.loading">Loading patient MRI stacks…</span>
+        </div>
+        <div id="patientViewer"></div>
+        <div class="hero-3d-footer">
+          <span data-i18n="hero.flipHint">Gray matter (GM) · 20 slices per view</span>
+          <span data-i18n="hero.dragHint">Drag each block to rotate</span>
+        </div>
+      </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Authors & Abstract -->
+  <section id="authors" class="section-alt">
+    <div class="container">
+      <p class="section-label">
+        <svg class="section-label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        <span data-i18n="authors.label">Research Team</span>
+      </p>
+      <h2 class="section-title" data-i18n="authors.title">Authors &amp; Abstract</h2>
+      <p class="section-sub" data-i18n="authors.sub">Developed at the University of Information Technology, Vietnam National University – Ho Chi Minh City.</p>
+
+      <div class="two-col">
+        <div class="card">
+          <h3 data-i18n="authors.heading">Authors</h3>
+          <ul class="author-list">
+            <li>
+              <div class="author-name">Thien Bao Nguyen-Tat</div>
+              <div class="author-role" data-i18n="authors.corresponding">Corresponding author</div>
+              <div class="author-email">thienntb@uit.edu.vn</div>
+            </li>
+            <li>
+              <div class="author-name">Nguyen Khai Dang</div>
+              <div class="author-role" data-i18n="authors.coauthor">Co-author</div>
+              <div class="author-email">dangnk.19@grad.uit.edu.vn</div>
+            </li>
+          </ul>
+          <p class="affiliation" data-i18n="authors.affil">
+            University of Information Technology · Vietnam National University, Ho Chi Minh City, Vietnam
+          </p>
+          <a href="https://sites.google.com/view/ds-medlab/home" target="_blank" rel="noopener" class="lab-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span data-i18n="authors.lab">DS-MED LAB — Data Science &amp; Biomedical Systems</span>
+          </a>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="abstract.heading">Abstract</h3>
+          <p class="abstract-text" data-i18n="abstract.text">
+            Spotting Alzheimer's disease early — especially during the EMCI transition — is clinically valuable yet difficult because brain shrinkage can look similar to normal aging. This work targets four ADNI stages (CN, EMCI, LMCI, AD) using HTFV-Mamba2Attention: Mamba2 blocks model volumetric dependencies while attention highlights subtle biomarkers. Axial, coronal, and sagittal slices are processed jointly. On ADNI test subjects, the system reaches 85.92% accuracy, 85.47% macro F1, and 96.92% macro AUC, indicating strong potential as a screening aid alongside clinical judgment.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Model Architecture -->
+  <section id="models">
+    <div class="container">
+      <p class="section-label">
+        <svg class="section-label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <span data-i18n="models.label">Architecture</span>
+      </p>
+      <h2 class="section-title" data-i18n="models.title">Model Overview</h2>
+      <p class="section-sub" data-i18n="models.sub">Hybrid Temporal Fusion Vision (HTFV) integrates per-view Mamba2Attention encoders with a shared fusion head for stage-level decisions.</p>
+
+      <div class="model-overview-card">
+        <img src="figs/model-overview.png" alt="Model overview" loading="lazy" decoding="async" onerror="this.replaceWith(createPlaceholder(this.alt))" />
+        <div class="model-caption" data-i18n="models.caption1">End-to-end HTFV-Mamba2Attention pipeline for 4-class AD staging</div>
+      </div>
+
+      <div class="model-carousel-wrap" id="modelCarousel">
+        <div class="model-carousel-header">
+          <span class="model-carousel-title" data-i18n="models.carouselTitle">Sub-model components</span>
+          <div class="model-carousel-controls">
+            <button type="button" class="carousel-btn" id="modelPrev" aria-label="Previous slide">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button type="button" class="carousel-btn" id="modelNext" aria-label="Next slide">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="model-carousel-viewport">
+          <div class="model-carousel-track" id="modelTrack">
+            <div class="model-slide">
+              <div class="model-slide-media">
+                <img src="figs/mamba2attentionvision.png" alt="Mamba2Attention vision block" decoding="async" onerror="this.replaceWith(createPlaceholder(this.alt))" />
+              </div>
+              <div class="model-caption" data-i18n="models.caption2">Mamba2Attention vision encoder</div>
+            </div>
+            <div class="model-slide">
+              <div class="model-slide-media">
+                <img data-src="figs/MFF-model.png" alt="Multi-view fusion module" decoding="async" onerror="this.replaceWith(createPlaceholder(this.alt))" />
+              </div>
+              <div class="model-caption" data-i18n="models.caption3">Multi-view fusion (MFF) module</div>
+            </div>
+            <div class="model-slide">
+              <div class="model-slide-media">
+                <img data-src="figs/mamba2scan.png" alt="Scan-level processing" decoding="async" onerror="this.replaceWith(createPlaceholder(this.alt))" />
+              </div>
+              <div class="model-caption" data-i18n="models.caption4">Scan-level Mamba2 processing</div>
+            </div>
+            <div class="model-slide">
+              <div class="model-slide-media">
+                <img data-src="figs/mamba2.png" alt="Mamba2 block" class="slide-compact" decoding="async" onerror="this.replaceWith(createPlaceholder(this.alt))" />
+              </div>
+              <div class="model-caption" data-i18n="models.caption5">Mamba2 state-space block</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="model-carousel-dots" id="modelDots" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section id="results" class="section-alt">
+    <div class="container">
+      <p class="section-label">
+        <svg class="section-label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        <span data-i18n="results.label">Evaluation</span>
+      </p>
+      <h2 class="section-title" data-i18n="results.title">Experimental Results</h2>
+      <p class="section-sub" data-i18n="results.sub">5-fold cross-validation · 4-class (CN, EMCI, LMCI, AD) · patient-level · ADNI GO/2/3</p>
+
+      <div class="kfold-summary">
+        <div class="kfold-summary-head">
+          <span class="kfold-summary-badge" data-i18n="results.kfoldBadge">5-Fold CV</span>
+          <span class="kfold-summary-title" data-i18n="results.kfoldHeadline">Macro-averaged performance (Mean ± SD, %)</span>
+        </div>
+        <div class="kfold-metrics-grid">
+          <div class="kfold-metric">
+            <div class="kfold-metric-value">89.27 <span class="kfold-sd">± 1.03</span></div>
+            <div class="kfold-metric-label" data-i18n="table.accuracy">Accuracy</div>
+          </div>
+          <div class="kfold-metric">
+            <div class="kfold-metric-value">90.27 <span class="kfold-sd">± 0.76</span></div>
+            <div class="kfold-metric-label" data-i18n="table.precision">Precision</div>
+          </div>
+          <div class="kfold-metric">
+            <div class="kfold-metric-value">88.13 <span class="kfold-sd">± 1.04</span></div>
+            <div class="kfold-metric-label" data-i18n="table.sensitivity">Sensitivity</div>
+          </div>
+          <div class="kfold-metric">
+            <div class="kfold-metric-value">96.22 <span class="kfold-sd">± 0.45</span></div>
+            <div class="kfold-metric-label" data-i18n="table.specificity">Specificity</div>
+          </div>
+          <div class="kfold-metric">
+            <div class="kfold-metric-value">89.03 <span class="kfold-sd">± 0.81</span></div>
+            <div class="kfold-metric-label" data-i18n="table.f1">F1-score</div>
+          </div>
+          <div class="kfold-metric kfold-metric-accent">
+            <div class="kfold-metric-value">97.80 <span class="kfold-sd">± 0.55</span></div>
+            <div class="kfold-metric-label">AUC</div>
+          </div>
+        </div>
+        <p class="kfold-summary-note" data-i18n="results.kfoldNote">Held-out test (70/15/15): Accuracy 85.92% · Macro F1 85.47% · Macro AUC 96.92% (413 patients)</p>
+      </div>
+
+      <div class="results-tables">
+
+        <!-- Table 1: 70/15/15 split -->
+        <article class="result-table-card">
+          <div class="result-table-head">
+            <span class="result-table-badge">01</span>
+            <div class="result-table-head-text">
+              <h3 data-i18n="results.splitTitle">Dataset split (70 / 15 / 15)</h3>
+              <p data-i18n="results.splitSub">Patient-level partition · 2,750 scans · CN, EMCI, LMCI, AD</p>
+            </div>
+          </div>
+          <div class="split-ratio-bar" aria-hidden="true">
+            <span class="split-seg split-train" style="flex: 70"><span data-i18n="results.trainPct">70% Train</span></span>
+            <span class="split-seg split-val" style="flex: 15"><span data-i18n="results.valPct">15% Val</span></span>
+            <span class="split-seg split-test" style="flex: 15"><span data-i18n="results.testPct">15% Test</span></span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="table.class">Class</th>
+                  <th data-i18n="table.train">Train</th>
+                  <th data-i18n="table.validation">Validation</th>
+                  <th data-i18n="table.test">Test</th>
+                  <th data-i18n="table.total">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="class-tag class-cn">CN</span></td><td>617</td><td>128</td><td>129</td><td>874</td></tr>
+                <tr><td><span class="class-tag class-emci">EMCI</span></td><td>618</td><td>128</td><td>128</td><td>874</td></tr>
+                <tr><td><span class="class-tag class-lmci">LMCI</span></td><td>270</td><td>58</td><td>58</td><td>386</td></tr>
+                <tr><td><span class="class-tag class-ad">AD</span></td><td>420</td><td>98</td><td>98</td><td>616</td></tr>
+                <tr class="highlight-row">
+                  <td data-i18n="table.total">Total</td>
+                  <td>1,925</td><td>412</td><td>413</td><td>2,750</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="result-subtable-label" data-i18n="results.testTitle">Held-out test set performance (patient-level, 413 subjects)</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="table.metric">Metric</th>
+                  <th><span class="class-tag class-cn">CN</span></th>
+                  <th><span class="class-tag class-emci">EMCI</span></th>
+                  <th><span class="class-tag class-lmci">LMCI</span></th>
+                  <th><span class="class-tag class-ad">AD</span></th>
+                  <th data-i18n="table.macro">Macro Avg</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td data-i18n="table.accuracy">Accuracy</td><td>86.82</td><td>92.19</td><td>79.31</td><td>80.61</td><td><strong>85.92</strong></td></tr>
+                <tr><td data-i18n="table.precision">Precision</td><td>84.21</td><td>85.51</td><td>88.46</td><td>87.78</td><td>86.49</td></tr>
+                <tr><td data-i18n="table.sensitivity">Sensitivity</td><td>86.82</td><td>92.19</td><td>79.31</td><td>80.61</td><td>84.73</td></tr>
+                <tr><td data-i18n="table.specificity">Specificity</td><td>92.61</td><td>92.98</td><td>98.31</td><td>96.51</td><td>95.10</td></tr>
+                <tr><td data-i18n="table.f1">F1-score</td><td>85.50</td><td>88.72</td><td>83.64</td><td>84.04</td><td><strong>85.47</strong></td></tr>
+                <tr><td>AUC</td><td>96.25</td><td>98.31</td><td>96.65</td><td>96.46</td><td><strong>96.92</strong></td></tr>
+                <tr class="highlight-row">
+                  <td data-i18n="table.support">Support</td>
+                  <td>129</td><td>128</td><td>58</td><td>98</td><td>413</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Table 2: 5-fold 4-class CV -->
+        <article class="result-table-card result-table-card-accent">
+          <div class="result-table-head">
+            <span class="result-table-badge">02</span>
+            <div class="result-table-head-text">
+              <h3 data-i18n="results.kfold4Title">5-fold cross-validation — 4-class</h3>
+              <p data-i18n="results.kfold4Sub">CN · EMCI · LMCI · AD · macro-averaged metrics per fold</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="table.fold">Fold</th>
+                  <th data-i18n="table.accuracy">Acc</th>
+                  <th data-i18n="table.precision">Prec</th>
+                  <th data-i18n="table.sensitivity">Sens</th>
+                  <th data-i18n="table.specificity">Spec</th>
+                  <th data-i18n="table.f1">F1</th>
+                  <th>AUC</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Fold 1</td><td>89.09</td><td>90.11</td><td>88.46</td><td>96.15</td><td>89.17</td><td>97.19</td></tr>
+                <tr><td>Fold 2</td><td>88.73</td><td>89.82</td><td>87.57</td><td>95.99</td><td>88.54</td><td>97.65</td></tr>
+                <tr><td>Fold 3</td><td>88.00</td><td>89.26</td><td>86.82</td><td>95.77</td><td>87.83</td><td>97.53</td></tr>
+                <tr><td>Fold 4</td><td>91.09</td><td>90.69</td><td>89.91</td><td>96.96</td><td>90.26</td><td>98.83</td></tr>
+                <tr><td>Fold 5</td><td>89.45</td><td>91.47</td><td>87.91</td><td>96.20</td><td>89.34</td><td>97.82</td></tr>
+                <tr class="highlight-row">
+                  <td data-i18n="table.mean">Mean ± SD</td>
+                  <td>89.27 ± 1.03</td><td>90.27 ± 0.76</td><td>88.13 ± 1.04</td><td>96.22 ± 0.45</td><td>89.03 ± 0.81</td><td>97.80 ± 0.55</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Table 3: EMCI vs LMCI k-fold -->
+        <article class="result-table-card result-table-card-wide">
+          <div class="result-table-head">
+            <span class="result-table-badge">03</span>
+            <div class="result-table-head-text">
+              <h3 data-i18n="results.kfoldBinaryTitle">5-fold cross-validation — EMCI vs LMCI</h3>
+              <p data-i18n="results.kfoldBinarySub">Clinically critical boundary · N = 1,260 scans (874 EMCI + 386 LMCI)</p>
+            </div>
+          </div>
+
+          <p class="result-subtable-label" data-i18n="results.kfoldFoldWise">(a) Fold-wise macro-averaged metrics (%)</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="table.fold">Fold</th>
+                  <th data-i18n="table.accuracy">Acc</th>
+                  <th data-i18n="table.precision">Prec</th>
+                  <th data-i18n="table.sensitivity">Sens</th>
+                  <th data-i18n="table.specificity">Spec</th>
+                  <th data-i18n="table.f1">F1</th>
+                  <th>AUC</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Fold 1</td><td>96.03</td><td>96.38</td><td>94.23</td><td>94.23</td><td>95.22</td><td>98.60</td></tr>
+                <tr><td>Fold 2</td><td>94.44</td><td>94.42</td><td>92.36</td><td>92.36</td><td>93.30</td><td>97.97</td></tr>
+                <tr><td>Fold 3</td><td>95.24</td><td>94.12</td><td>94.75</td><td>94.75</td><td>94.43</td><td>98.98</td></tr>
+                <tr><td>Fold 4</td><td>96.43</td><td>96.29</td><td>95.25</td><td>95.25</td><td>95.75</td><td>99.23</td></tr>
+                <tr><td>Fold 5</td><td>95.24</td><td>95.82</td><td>93.02</td><td>93.02</td><td>94.26</td><td>99.39</td></tr>
+                <tr class="highlight-row">
+                  <td data-i18n="table.mean">Mean ± SD</td>
+                  <td>95.48 ± 0.77</td><td>95.41 ± 1.06</td><td>93.92 ± 1.20</td><td>93.92 ± 1.20</td><td>94.59 ± 0.94</td><td>98.83 ± 0.57</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="result-subtable-label" data-i18n="results.kfoldPerClass">(b) Per-class metrics aggregated across folds (Mean ± SD, %)</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="table.class">Class</th>
+                  <th data-i18n="table.accuracy">Acc</th>
+                  <th data-i18n="table.precision">Prec</th>
+                  <th data-i18n="table.sensitivity">Sens</th>
+                  <th data-i18n="table.specificity">Spec</th>
+                  <th data-i18n="table.f1">F1</th>
+                  <th>AUC</th>
+                  <th data-i18n="table.support">Support</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="class-tag class-emci">EMCI</span></td>
+                  <td>97.94 ± 1.06</td><td>95.66 ± 1.08</td><td>97.94 ± 1.06</td><td>89.90 ± 2.61</td><td>96.78 ± 0.49</td><td>98.83 ± 0.57</td><td>874</td>
+                </tr>
+                <tr>
+                  <td><span class="class-tag class-lmci">LMCI</span></td>
+                  <td>89.90 ± 2.61</td><td>95.16 ± 2.26</td><td>89.90 ± 2.61</td><td>97.94 ± 1.06</td><td>92.40 ± 1.19</td><td>98.83 ± 0.57</td><td>386</td>
+                </tr>
+                <tr class="highlight-row">
+                  <td data-i18n="table.macro">Macro Avg</td>
+                  <td>95.48 ± 0.77</td><td>95.41 ± 1.06</td><td>93.92 ± 1.20</td><td>93.92 ± 1.20</td><td>94.59 ± 0.94</td><td>98.83 ± 0.57</td><td>1,260</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+      </div>
+
+      <div class="model-grid results-figures">
+        <div class="model-item">
+          <img src="figs/confusion_matrix_normalized.png" alt="Confusion matrix" loading="lazy" decoding="async" onerror="this.replaceWith(createPlaceholder(this.alt))" />
+          <div class="model-caption" data-i18n="results.cm">Normalized confusion matrix</div>
+        </div>
+        <div class="model-item">
+          <img src="figs/roc_curves.png" alt="ROC curves" loading="lazy" decoding="async" onerror="this.replaceWith(createPlaceholder(this.alt))" />
+          <div class="model-caption" data-i18n="results.roc">ROC curves per class</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Grad-CAM -->
+  <section id="gradcam">
+    <div class="container">
+      <p class="section-label">
+        <svg class="section-label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+        <span data-i18n="gradcam.label">Explainability</span>
+      </p>
+      <h2 class="section-title" data-i18n="gradcam.title">Grad-CAM Visualizations</h2>
+      <p class="section-sub" data-i18n="gradcam.sub">Heatmaps highlight hippocampal and medial temporal regions the model relies on when predicting each clinical stage — supporting interpretability for clinical review.</p>
+
+      <div class="model-carousel-wrap gradcam-carousel" id="gradcamCarousel">
+        <div class="model-carousel-header gradcam-carousel-header">
+          <div class="model-carousel-controls">
+            <button type="button" class="carousel-btn" id="gradcamPrev" aria-label="Previous slide">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button type="button" class="carousel-btn" id="gradcamNext" aria-label="Next slide">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="model-carousel-viewport">
+          <div class="model-carousel-track" id="gradcamTrack">
+            <div class="model-slide">
+              <div class="model-slide-media gradcam-slide-media">
+                <button type="button" class="gradcam-trigger" data-i18n-aria="gradcam.enlarge">
+                  <img src="figs/02_CORRECT_EMCI_adni2_raw_009_S_5000_2012-10-26_12_44_24.0_I342850_gradcam.png" alt="Correct EMCI" decoding="async" onerror="this.replaceWith(createPlaceholder(this.alt))" />
+                </button>
+              </div>
+              <div class="gradcam-label model-caption" data-i18n="gradcam.emci">✓ Correct EMCI</div>
+            </div>
+            <div class="model-slide">
+              <div class="model-slide-media gradcam-slide-media">
+                <button type="button" class="gradcam-trigger" data-i18n-aria="gradcam.enlarge">
+                  <img data-src="figs/04_CORRECT_AD_adni2_raw_006_S_4546_2012-03-05_13_52_08.0_I287994_gradcam.png" alt="Correct AD" decoding="async" onerror="this.replaceWith(createPlaceholder(this.alt))" />
+                </button>
+              </div>
+              <div class="gradcam-label model-caption" data-i18n="gradcam.ad">✓ Correct AD</div>
+            </div>
+            <div class="model-slide">
+              <div class="model-slide-media gradcam-slide-media">
+                <button type="button" class="gradcam-trigger" data-i18n-aria="gradcam.enlarge">
+                  <img data-src="figs/06_WRONG_LMCI_adni2_raw_010_S_4135_2011-07-27_09_35_25.0_I247207_gradcam.png" alt="Misclassified LMCI" decoding="async" onerror="this.replaceWith(createPlaceholder(this.alt))" />
+                </button>
+              </div>
+              <div class="gradcam-label model-caption" data-i18n="gradcam.lmci">✗ Misclassified LMCI</div>
+            </div>
+          </div>
+        </div>
+
+        <p class="gradcam-carousel-hint" data-i18n="gradcam.carouselHint">Swipe or use arrows · click image for full size</p>
+        <div class="model-carousel-dots" id="gradcamDots" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-brand">HTFV-Mamba2Attention</div>
+      <div class="footer-links">
+        <a href="https://github.com/dangnk146/4way-alz" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://sites.google.com/view/ds-medlab/home" target="_blank" rel="noopener">DS-MED LAB</a>
+        <a href="#authors" data-i18n="footer.authors">Authors</a>
+        <a href="#results" data-i18n="footer.results">Results</a>
+      </div>
+      <p class="footer-copy" data-i18n="footer.copy">
+        © 2026 University of Information Technology, VNU-HCM. Data from ADNI (adni.loni.usc.edu).
+      </p>
+    </div>
+  </footer>
+
+  <script src="js/patient-3d.js" defer></script>
+  <script src="js/main.js" defer></script>
+
+</body>
+</html>
